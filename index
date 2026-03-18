@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title> Học với chả hành </title>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: white;
+}
+
+.container {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+}
+
+.box {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 15px;
+  width: 400px;
+  margin: 10px;
+}
+
+.time { font-size: 28px; }
+
+button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.start { background: #4CAF50; color: white; }
+.stop { background: #f44336; color: white; }
+.reset { background: #ff9800; color: white; }
+
+.cert {
+  background: gold;
+  color: black;
+  padding: 10px;
+  margin-top: 10px;
+  display: none;
+  border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="welcome"></h1>
+
+<div class="container">
+
+  <!-- COUNTDOWN -->
+  <div class="box">
+    <h2>⏳ Countdown THPT 2026 (cố lên các bấy bì)</h2>
+    <div class="time" id="countdown"></div>
+  </div>
+
+  <!-- TIMER -->
+  <div class="box">
+    <h2>⏱️ Học bài</h2>
+    <div class="time" id="timer">00:00:00</div>
+
+    <button class="start" onclick="startTimer()">Bắt đầu học</button>
+    <button class="stop" onclick="stopTimer()">Nghỉ giải lao</button>
+    <button class="reset" onclick="resetTimer()">Cài lại từ đầu hở?</button>
+
+    <h3>Tổng thời gian: <span id="totalHours">00:00:00</span></h3>
+    <h3>Hôm nay học: <span id="dailyTime">00:00:00</span></h3>
+
+    <div id="cert" class="cert"></div>
+  </div>
+
+</div>
+
+<script>
+// ===== USER NAME =====
+let userName = localStorage.getItem("username");
+
+if (!userName) {
+  userName = prompt("Em muốn gọi là gì?");
+  localStorage.setItem("username", userName);
+}
+
+document.getElementById("welcome").innerText =
+  "Hế luu " + userName + " 👋";
+
+
+// ===== COUNTDOWN (11/06/2026) =====
+const examDate = new Date(2026, 5, 11, 7, 30, 0);
+
+setInterval(() => {
+  const now = new Date();
+  let d = examDate - now;
+
+  if (d <= 0) {
+    document.getElementById("countdown").innerText = "ĐÃ TỚI NGÀY THI!";
+    return;
+  }
+
+  const days = Math.floor(d / (1000*60*60*24));
+  const hours = Math.floor((d % (1000*60*60*24)) / (1000*60*60));
+  const minutes = Math.floor((d % (1000*60*60)) / (1000*60));
+  const seconds = Math.floor((d % (1000*60)) / 1000);
+
+  document.getElementById("countdown").innerText =
+    `${days} ngày ${hours} giờ ${minutes} phút ${seconds} giây`;
+}, 1000);
+
+
+// ===== TIMER =====
+let seconds = 0;
+let totalSeconds = parseInt(localStorage.getItem("study") || 0);
+
+// ===== DAILY RESET =====
+let today = new Date().toDateString();
+let savedDate = localStorage.getItem("date");
+
+if (savedDate !== today) {
+  localStorage.setItem("date", today);
+  localStorage.setItem("daily", 0);
+}
+
+let dailySeconds = parseInt(localStorage.getItem("daily") || 0);
+
+let interval;
+
+updateDisplay();
+
+function startTimer() {
+  if (!interval) {
+    interval = setInterval(() => {
+      seconds++;
+      totalSeconds++;
+      dailySeconds++;
+
+      localStorage.setItem("study", totalSeconds);
+      localStorage.setItem("daily", dailySeconds);
+
+      updateDisplay();
+      check();
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  clearInterval(interval);
+  interval = null;
+}
+
+function resetTimer() {
+  seconds = 0;
+  updateDisplay();
+}
+
+
+// ===== FORMAT TIME =====
+function formatTime(sec){
+  let h = Math.floor(sec/3600);
+  let m = Math.floor((sec%3600)/60);
+  let s = sec%60;
+  return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function updateDisplay() {
+  document.getElementById("timer").innerText =
+    formatTime(seconds);
+
+  document.getElementById("totalHours").innerText =
+    formatTime(totalSeconds);
+
+  document.getElementById("dailyTime").innerText =
+    formatTime(dailySeconds);
+}
+
+function pad(n){ return n<10?"0"+n:n }
+
+
+// ===== CERTIFICATION =====
+const mocs = [1,10,50,100,200,500,1000];
+
+function check() {
+  let h = Math.floor(totalSeconds/3600);
+
+  mocs.forEach(m=>{
+    if(h===m){
+      const cert = document.getElementById("cert");
+      cert.style.display="block";
+      cert.innerHTML =
+        `🏆 CHỨNG NHẬN<br><br>
+        Chúc mừng ${userName}! 🎉<br>
+        Bạn đã đạt ${m} giờ học! <br>
+        Cố hơn nữa nhaa, gần thành công ròi!`;
+    }
+  })
+}
+</script>
+
+</body>
+</html>
